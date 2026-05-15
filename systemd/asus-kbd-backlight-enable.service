@@ -1,0 +1,13 @@
+[Unit]
+Description=Enable ASUS TUF keyboard backlight state
+After=sys-kernel-debug.mount systemd-modules-load.service
+ConditionPathExists=/sys/kernel/debug/asus-nb-wmi/devs
+ConditionPathExists=/sys/class/leds/asus::kbd_backlight/brightness
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/asus-kbd-backlight-enable
+
+[Install]
+WantedBy=multi-user.target
+

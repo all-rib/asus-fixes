@@ -1,0 +1,8 @@
+#!/bin/sh
+
+case "$1" in
+  post)
+    /usr/local/sbin/asus-kbd-backlight-enable
+    ;;
+esac
+

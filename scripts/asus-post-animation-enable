@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+DEBUG_DIR=/sys/kernel/debug/asus-nb-wmi
+EFI_VAR=/sys/firmware/efi/efivars/AsusAnimationSetupConfig-607005d5-3f75-4b2e-98f0-85ba66797a3e
+
+[ -d "$DEBUG_DIR" ] || {
+  echo "Missing $DEBUG_DIR; is debugfs mounted?" >&2
+  exit 1
+}
+
+# Hidden ASUS boot/animation control. DSTS reports this device as absent on FA617NT,
+# but DEVS accepts the call and updates AsusAnimationSetupConfig.
+printf '0x00130022\n' > "$DEBUG_DIR/dev_id"
+printf '0x1\n' > "$DEBUG_DIR/ctrl_param"
+cat "$DEBUG_DIR/devs" >/dev/null
+
+if [ -r "$EFI_VAR" ]; then
+  printf 'AsusAnimationSetupConfig='
+  od -An -tx1 -j4 "$EFI_VAR" | tr -d '\n'
+  printf '\n'
+fi
+

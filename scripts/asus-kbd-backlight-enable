@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+DEBUG_DIR=/sys/kernel/debug/asus-nb-wmi
+LED_DIR=/sys/class/leds/asus::kbd_backlight
+
+[ -d "$DEBUG_DIR" ] || exit 0
+[ -d "$LED_DIR" ] || exit 0
+
+# FA617NT firmware hides kbd_rgb_state from sysfs, but accepts the WMI call.
+# 0x00100057 is TUF RGB state; 0x00aa04bd enables boot/awake/sleep keyboard LED state.
+printf '0x00100057\n' > "$DEBUG_DIR/dev_id"
+printf '0x00aa04bd\n' > "$DEBUG_DIR/ctrl_param"
+cat "$DEBUG_DIR/devs" >/dev/null
+
+printf '3\n' > "$LED_DIR/brightness"
+printf '1 0 255 255 255 0\n' > "$LED_DIR/kbd_rgb_mode"
+printf '3\n' > "$LED_DIR/brightness"
+
